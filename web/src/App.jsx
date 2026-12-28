@@ -7,14 +7,18 @@ import useMonitor from './useMonitor.js'
 export default function App() {
   const { data, status, error, send, reconnect } = useMonitor()
   const [picked, setPicked] = useState(null)
+  const seenVersion = useRef(0)
   const detail = useRef(null)
 
   // keep the case you are reading on screen, even when newer alerts arrive
   useEffect(() => {
     if (!data) return
+    const rulesChanged = seenVersion.current !== data.version
+    seenVersion.current = data.version
     setPicked((current) => {
       const fresh = current && data.alerts.find((a) => a.id === current.id)
-      return fresh || current || data.alerts[0] || null
+      // under new rules the old reasons may be wrong, so do not keep them
+      return fresh || (rulesChanged ? null : current) || data.alerts[0] || null
     })
   }, [data])
 
@@ -72,7 +76,7 @@ export default function App() {
                   <span>{a.card}</span>
                   <b>{money(a.amount)}</b>
                   <em>{a.alerts.map((x) => RULE_LABELS[x.rule]).join(', ')}</em>
-                  <small>{a.verdict ? 'checked' : when(a.at)}</small>
+                  <small>{data.reviewed[a.id] ? 'checked' : when(a.at)}</small>
                 </button>
               </li>
             ))}
@@ -80,7 +84,7 @@ export default function App() {
         </section>
 
         <section className="case" ref={detail}>
-          <Case item={picked} onReview={(id, verdict) => send({ type: 'review', id, verdict })} />
+          <Case item={picked && { ...picked, ...data.reviewed[picked.id] }} onReview={(id, verdict) => send({ type: 'review', id, verdict })} />
         </section>
 
         <section className="side">

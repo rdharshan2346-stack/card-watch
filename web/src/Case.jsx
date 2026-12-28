@@ -1,7 +1,7 @@
 import { FRAUD_LABELS, RULE_LABELS, money, when } from './format.js'
 
 function Travel({ alert }) {
-  const minutes = Math.round(alert.seconds / 60)
+  const minutes = Math.max(1, Math.round(alert.seconds / 60))
   return (
     <div className="travel">
       <strong>{alert.from}</strong>

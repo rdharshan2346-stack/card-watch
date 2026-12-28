@@ -25,14 +25,25 @@ class SessionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 s.set_rules(bad)
 
+    def test_an_alert_that_left_the_list_can_still_be_reviewed(self):
+        s = Session(2)
+        old = s.snapshot()["alerts"][-1]["id"]
+        while any(a["id"] == old for a in s.alerts):
+            s.step()
+        s.review(old, "fraud")
+        self.assertIn(str(old), s.snapshot()["reviewed"])
+        with self.assertRaises(ValueError):
+            s.review(10**50, "fraud")
+
     def test_truth_is_hidden_until_reviewed(self):
         s = Session(2)
         first = s.snapshot()["alerts"][0]
         self.assertNotIn("truth", first)
+        self.assertEqual(s.snapshot()["reviewed"], {})
         s.review(first["id"], "false_alarm")
-        again = s.snapshot()["alerts"][0]
-        self.assertIn("truth", again)
-        self.assertEqual(again["verdict"], "false_alarm")
+        answer = s.snapshot()["reviewed"][str(first["id"])]
+        self.assertIn("truth", answer)
+        self.assertEqual(answer["verdict"], "false_alarm")
         json.dumps(s.snapshot(), allow_nan=False)
 
 
