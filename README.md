@@ -1,6 +1,6 @@
 # Card Watch: a live card fraud monitor
 
-Live demo: https://card-watch.onrender.com (free server, so the first load can take a minute)
+Live demo: https://rdharshan2346-stack.github.io/card-watch/ (the Python runs inside your browser, so the first load takes a few seconds)
 
 Card payments arrive one at a time. Each is checked against what that card
 normally does, and the odd ones land in a review queue.
@@ -35,6 +35,8 @@ uvicorn server.main:app
 ```
 Then open http://127.0.0.1:8000. To change the dashboard:
 `cd web && npm install && npm run build`.
+
+For the no-server demo: `cd web && npm run build:static`, then host `web/dist-static`.
 
 ## Tests
 ```

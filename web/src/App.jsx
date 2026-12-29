@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Case from './Case.jsx'
 import Rules from './Rules.jsx'
 import { RULE_LABELS, money, percent, when } from './format.js'
-import useMonitor from './useMonitor.js'
+import useMonitor, { IN_BROWSER } from './useMonitor.js'
 
 export default function App() {
   const { data, status, error, send, reconnect } = useMonitor()
@@ -27,7 +27,8 @@ export default function App() {
       <main className="wait">
         <h1>Card Watch</h1>
         <p>{status === 'full' ? 'The demo is full. Try again in a few minutes.'
-          : status === 'lost' ? 'Could not connect.' : 'Starting the demo…'}</p>
+          : status === 'lost' ? (IN_BROWSER ? 'Could not start the demo.' : 'Could not connect.')
+          : IN_BROWSER ? 'Starting the demo… the first visit takes a few seconds.' : 'Starting the demo…'}</p>
         {status !== 'connecting' && <button onClick={reconnect}>Try again</button>}
       </main>
     )
